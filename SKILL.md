@@ -14,7 +14,8 @@ The failure is rarely the web login page itself. It is usually one of these:
 1. Windows system proxy still sends `login.work.weixin.qq.com` or `localhost.work.weixin.qq.com` through Clash.
 2. Clash fake-ip intercepts the local bridge hostname and breaks the desktop-auth handshake.
 3. The user edited the generated profile instead of the Merge / override file, so the fix was overwritten.
-4. 企业微信 desktop bridge is not listening on the expected local ports, so the browser falls back to QR.
+4. `verge.yaml` was edited while Clash Verge was still running; on exit/restart, Clash Verge wrote its stale in-memory `system_proxy_bypass: null` back to disk and overwrote Windows `ProxyOverride`.
+5. 企业微信 desktop bridge is not listening on the expected local ports, so the browser falls back to QR.
 
 ## Default diagnostic order
 
@@ -73,6 +74,32 @@ system_proxy_bypass: localhost.work.weixin.qq.com;login.work.weixin.qq.com;open.
 ```
 
 If the user is on Windows, also update the Internet Settings proxy bypass list so the browser does not send the bridge through the proxy in the first place.
+
+### Persist safely (avoid in-memory overwrite)
+
+Always modify `verge.yaml` **while Clash Verge is stopped**:
+
+1. Back up `verge.yaml`, `profiles/Merge.yaml`, and current `ProxyOverride`.
+2. Stop the `clash-verge` process before editing `verge.yaml`.
+3. Update `verge.yaml` (`use_default_bypass: true` and `system_proxy_bypass`), update Windows `ProxyOverride`, and refresh WinINET via `InternetSetOption`.
+4. Restart Clash Verge and re-check both `verge.yaml` and Windows `ProxyOverride` after startup to confirm nothing reverted to `null`.
+
+### Long-term guard (prevent regression after updates/reinstalls)
+
+Use `scripts/fix-wecom-clash.ps1` to make the fix durable across Clash Verge updates, profile switches, or third-party proxy changes:
+
+```powershell
+# One-time fix + restart Clash Verge
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -RestartClash
+
+# Install logon + hourly silent scheduled task (WeComClashBypassGuard)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -InstallGuard -RestartClash
+
+# Uninstall scheduled task
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -UninstallGuard
+```
+
+When running silently in the background, the script avoids hot-writing `verge.yaml` while Clash Verge is alive (to prevent in-memory overwrite); it immediately heals `Merge.yaml` and Windows `ProxyOverride`, and writes `verge.yaml` whenever Clash Verge is not running (or when `-RestartClash` is passed).
 
 ## What not to do
 
