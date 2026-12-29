@@ -18,14 +18,14 @@ Codex skill and self-healing Windows script for diagnosing and fixing the case w
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -RestartClash
 ```
 
-### 2. Install long-term auto-heal guard (logon + hourly silent check)
+### 2. Install long-term auto-heal guard (runs once at logon, silent)
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -InstallGuard -RestartClash
 ```
 
 - Installs the script to `%USERPROFILE%\.local\bin\fix-wecom-clash.ps1` and a windowless launcher to `%USERPROFILE%\.local\bin\fix-wecom-clash.vbs`
-- Registers scheduled task `WeComClashBypassGuard` via `wscript.exe //B //NoLogo` (runs at logon and every 1 hour, zero console flash)
+- Registers scheduled task `WeComClashBypassGuard` via `wscript.exe //B //NoLogo` (runs once at logon, zero console flash)
 - Writes rolling logs (max 500 lines) to `%USERPROFILE%\.local\bin\fix-wecom-clash.log`
 
 ### 3. Uninstall guard

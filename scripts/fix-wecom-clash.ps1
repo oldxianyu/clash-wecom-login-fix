@@ -33,12 +33,11 @@ shell.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
     $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "//B //NoLogo `"$vbsPath`""
     $triggerLogon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
-    $triggerRepeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Hours 1)
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -Hidden -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
-    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($triggerLogon, $triggerRepeat) -Settings $settings -Description '自动守护 Clash Verge 与 Windows 系统代理的企业微信绕过配置（无窗口静默版）' | Out-Null
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $triggerLogon -Settings $settings -Description '开机登录后静默修复一次 Clash Verge 与 Windows 系统代理的企业微信绕过配置' | Out-Null
     Write-Output "已安装脚本到: $installedScriptPath"
     Write-Output "已生成无窗口启动器: $vbsPath"
-    Write-Output "已注册计划任务: $taskName (登录时 + 每 1 小时零弹窗静默巡检)"
+    Write-Output "已注册计划任务: $taskName (仅开机登录后零弹窗运行一次)"
 }
 
 $base = "$env:APPDATA\io.github.clash-verge-rev.clash-verge-rev"

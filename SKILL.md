@@ -92,7 +92,7 @@ Use `scripts/fix-wecom-clash.ps1` to make the fix durable across Clash Verge upd
 # One-time fix + restart Clash Verge
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -RestartClash
 
-# Install logon + hourly silent scheduled task (WeComClashBypassGuard)
+# Install logon-only silent scheduled task (WeComClashBypassGuard)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -InstallGuard -RestartClash
 
 # Uninstall scheduled task
