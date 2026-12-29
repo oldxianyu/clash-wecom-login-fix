@@ -24,8 +24,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-wecom-clash.ps1 -InstallGuard -RestartClash
 ```
 
-- Installs the script to `%USERPROFILE%\.local\bin\fix-wecom-clash.ps1`
-- Registers scheduled task `WeComClashBypassGuard` (runs at logon and every 1 hour, hidden)
+- Installs the script to `%USERPROFILE%\.local\bin\fix-wecom-clash.ps1` and a windowless launcher to `%USERPROFILE%\.local\bin\fix-wecom-clash.vbs`
+- Registers scheduled task `WeComClashBypassGuard` via `wscript.exe //B //NoLogo` (runs at logon and every 1 hour, zero console flash)
 - Writes rolling logs (max 500 lines) to `%USERPROFILE%\.local\bin\fix-wecom-clash.log`
 
 ### 3. Uninstall guard

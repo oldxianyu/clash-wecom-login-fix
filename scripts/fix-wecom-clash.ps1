@@ -8,10 +8,12 @@ $ErrorActionPreference = 'SilentlyContinue'
 $taskName = 'WeComClashBypassGuard'
 $scriptDir = "$env:USERPROFILE\.local\bin"
 $installedScriptPath = "$scriptDir\fix-wecom-clash.ps1"
+$vbsPath = "$scriptDir\fix-wecom-clash.vbs"
 $logPath = "$scriptDir\fix-wecom-clash.log"
 
 if ($UninstallGuard) {
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $vbsPath) { Remove-Item -LiteralPath $vbsPath -Force -ErrorAction SilentlyContinue }
     Write-Output "已卸载计划任务: $taskName"
     return
 }
@@ -22,14 +24,21 @@ if ($InstallGuard) {
     if ($selfPath -and ($selfPath -ne $installedScriptPath)) {
         Copy-Item -LiteralPath $selfPath -Destination $installedScriptPath -Force
     }
+    $vbsContent = @"
+Dim shell
+Set shell = CreateObject("WScript.Shell")
+shell.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$installedScriptPath""", 0, True
+"@
+    Set-Content -LiteralPath $vbsPath -Value $vbsContent -Encoding ASCII
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$installedScriptPath`""
+    $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "//B //NoLogo `"$vbsPath`""
     $triggerLogon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
     $triggerRepeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Hours 1)
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -Hidden -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
-    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($triggerLogon, $triggerRepeat) -Settings $settings -Description '自动守护 Clash Verge 与 Windows 系统代理的企业微信绕过配置' | Out-Null
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($triggerLogon, $triggerRepeat) -Settings $settings -Description '自动守护 Clash Verge 与 Windows 系统代理的企业微信绕过配置（无窗口静默版）' | Out-Null
     Write-Output "已安装脚本到: $installedScriptPath"
-    Write-Output "已注册计划任务: $taskName (登录时 + 每 1 小时静默巡检)"
+    Write-Output "已生成无窗口启动器: $vbsPath"
+    Write-Output "已注册计划任务: $taskName (登录时 + 每 1 小时零弹窗静默巡检)"
 }
 
 $base = "$env:APPDATA\io.github.clash-verge-rev.clash-verge-rev"
